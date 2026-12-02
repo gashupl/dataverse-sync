@@ -61,8 +61,22 @@ locals {
   storage_account_name     = "st${replace(local.full_function_app_name, "-", "")}${var.environmentSuffix}"
   app_insights_name        = "appi-${local.full_function_app_name}"
   app_service_plan_name    = "asp-${local.full_function_app_name}"
+  key_vault_name           = "kv-dvsync-${var.environmentSuffix}"
 
   storage_blob_data_contributor_role_id = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
+}
+
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_key_vault" "function_app" {
+  name                       = local.key_vault_name
+  resource_group_name        = data.azurerm_resource_group.current.name
+  location                   = var.location
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  rbac_authorization_enabled = true
+  purge_protection_enabled   = true
+  soft_delete_retention_days = 7
 }
 
 resource "azurerm_storage_account" "function_app" {
@@ -231,4 +245,19 @@ output "serviceBusNamespaceName" {
 output "serviceBusQueueName" {
   description = "The name of the Service Bus Queue"
   value       = azurerm_servicebus_queue.function_app.name
+}
+
+output "keyVaultId" {
+  description = "The resource ID of the Key Vault"
+  value       = azurerm_key_vault.function_app.id
+}
+
+output "keyVaultName" {
+  description = "The name of the Key Vault"
+  value       = azurerm_key_vault.function_app.name
+}
+
+output "keyVaultUri" {
+  description = "The URI of the Key Vault"
+  value       = azurerm_key_vault.function_app.vault_uri
 }
