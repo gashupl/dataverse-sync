@@ -64,6 +64,7 @@ locals {
   key_vault_name           = "kv-dvsync-${var.environmentSuffix}"
 
   storage_blob_data_contributor_role_id = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
+    key_vault_secrets_user_role_id        = "4633458b-17de-408a-b874-0445c86b69e6"
 }
 
 data "azurerm_client_config" "current" {}
@@ -171,6 +172,14 @@ resource "azurerm_role_assignment" "function_app_storage" {
   name                 = uuidv5("url", "${azurerm_storage_account.function_app.id}/${azurerm_windows_function_app.function_app.id}/${local.storage_blob_data_contributor_role_id}")
   scope                = azurerm_storage_account.function_app.id
   role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_windows_function_app.function_app.identity[0].principal_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "function_app_key_vault_secrets" {
+  name                 = uuidv5("url", "${azurerm_key_vault.function_app.id}/${azurerm_windows_function_app.function_app.id}/${local.key_vault_secrets_user_role_id}")
+  scope                = azurerm_key_vault.function_app.id
+  role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_windows_function_app.function_app.identity[0].principal_id
   principal_type       = "ServicePrincipal"
 }
