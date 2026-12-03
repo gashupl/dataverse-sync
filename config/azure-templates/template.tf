@@ -53,6 +53,26 @@ variable "environmentSuffix" {
   type        = string
 }
 
+variable "dataverseUrl" {
+  description = "URL of the source Dataverse environment"
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.dataverseUrl)) > 0
+    error_message = "dataverseUrl must not be empty."
+  }
+}
+
+variable "dataverseClientId" {
+  description = "Client ID used to connect to Dataverse"
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.dataverseClientId)) > 0
+    error_message = "dataverseClientId must not be empty."
+  }
+}
+
 variable "serviceBusConnectionString" {
   description = "Service Bus connection string stored in Key Vault"
   type        = string
@@ -89,6 +109,11 @@ locals {
     "ServiceBusConnectionString"     = var.serviceBusConnectionString
     "DataverseClientSecret"          = var.dataverseClientSecret
     "TargetDatabaseConnectionString" = var.targetDatabaseConnectionString
+  }
+
+  key_vault_secret_references = {
+    for name, secret in azurerm_key_vault_secret.function_app :
+    name => "@Microsoft.KeyVault(SecretUri=${secret.versionless_id})"
   }
 }
 
@@ -162,6 +187,24 @@ resource "azurerm_windows_function_app" "function_app" {
     WEBSITE_CONTENTSHARE     = lower(var.functionAppName)
     FUNCTIONS_WORKER_RUNTIME = "dotnet-isolated"
     WEBSITE_RUN_FROM_PACKAGE = "1"
+    DataverseUrl             = var.dataverseUrl
+    DataverseClientId        = var.dataverseClientId
+    DataverseClientSecret    = local.key_vault_secret_references["DataverseClientSecret"]
+    # The Functions trigger and application read these as app settings.
+    ServiceBusConnectionString     = local.key_vault_secret_references["ServiceBusConnectionString"]
+    TargetDatabaseConnectionString = local.key_vault_secret_references["TargetDatabaseConnectionString"]
+  }
+
+  connection_string {
+    name  = "ServiceBusConnectionString"
+    type  = "ServiceBus"
+    value = local.key_vault_secret_references["ServiceBusConnectionString"]
+  }
+
+  connection_string {
+    name  = "TargetDatabaseConnectionString"
+    type  = "SQLAzure"
+    value = local.key_vault_secret_references["TargetDatabaseConnectionString"]
   }
 
   site_config {
