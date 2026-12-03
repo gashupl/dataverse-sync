@@ -37,7 +37,10 @@ internal static class Program
         builder.Services.AddScoped<IOrganizationService>(sp =>
         {
             var configuration = sp.GetRequiredService<IConfiguration>();
-            var connectionString = configuration["DataverseConnectionString"];
+            var url = configuration["DataverseUrl"]; 
+            var clientId = configuration["DataverseClientId"];
+            var clientSecret = configuration["DataverseClientSecret"];
+            var connectionString = $"AuthType=ClientSecret;Url={url};ClientId={clientId};ClientSecret={clientSecret}";
 
             if (string.IsNullOrEmpty(connectionString))
             {

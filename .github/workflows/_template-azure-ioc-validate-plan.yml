@@ -105,6 +105,9 @@ jobs:
         working-directory: ${{ inputs.terraform-working-directory }}
         env:
           TF_ENVIRONMENT: ${{ inputs.environment }}
+          TF_VAR_serviceBusConnectionString: ${{ secrets.SERVICE_BUS_CONNECTION_STRING }}
+          TF_VAR_dataverseClientSecret: ${{ secrets.DEVOPS_SECRET }}
+          TF_VAR_targetDatabaseConnectionString: ${{ secrets.TARGET_DATABASE_CONNECTION_STRING }}
           SPN_CLIENT_ID: ${{ vars.AZURE_SUBSCRIPTION_CONTRIBUTOR_CLIENT_ID }}
           SPN_CLIENT_SECRET: ${{ secrets.AZURE_SUBSCRIPTION_CONTRIBUTOR_SECRET }}
           SPN_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}

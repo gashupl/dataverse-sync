@@ -1,4 +1,4 @@
-name: Main-Branch-Build
+name: Main-Branch-Build-Release
 
 on:
   push:

@@ -53,6 +53,24 @@ variable "environmentSuffix" {
   type        = string
 }
 
+variable "serviceBusConnectionString" {
+  description = "Service Bus connection string stored in Key Vault"
+  type        = string
+  sensitive   = true
+}
+
+variable "dataverseClientSecret" {
+  description = "Dataverse client secret stored in Key Vault"
+  type        = string
+  sensitive   = true
+}
+
+variable "targetDatabaseConnectionString" {
+  description = "Target database connection string stored in Key Vault"
+  type        = string
+  sensitive   = true
+}
+
 locals {
   resource_group_name      = "rg-${var.environmentSuffix}-pgaszewski"
   full_resource_group_name = "rg-${var.environmentSuffix}-pgaszewski"
@@ -64,7 +82,14 @@ locals {
   key_vault_name           = "kv-dvsync-${var.environmentSuffix}"
 
   storage_blob_data_contributor_role_id = "ba92f5b4-2d11-453d-a403-e96b0029c9fe"
-    key_vault_secrets_user_role_id        = "4633458b-17de-408a-b874-0445c86b69e6"
+  key_vault_secrets_user_role_id        = "4633458b-17de-408a-b874-0445c86b69e6"
+  key_vault_secrets_officer_role_id     = "b86a8fe4-44ce-4948-aee5-eccb2c155cd7"
+
+  key_vault_secrets = {
+    "ServiceBusConnectionString"     = var.serviceBusConnectionString
+    "DataverseClientSecret"          = var.dataverseClientSecret
+    "TargetDatabaseConnectionString" = var.targetDatabaseConnectionString
+  }
 }
 
 data "azurerm_client_config" "current" {}
@@ -182,6 +207,24 @@ resource "azurerm_role_assignment" "function_app_key_vault_secrets" {
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_windows_function_app.function_app.identity[0].principal_id
   principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_role_assignment" "deployer_key_vault_secrets" {
+  name                 = uuidv5("url", "${azurerm_key_vault.function_app.id}/${data.azurerm_client_config.current.object_id}/${local.key_vault_secrets_officer_role_id}")
+  scope                = azurerm_key_vault.function_app.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+  principal_type       = "ServicePrincipal"
+}
+
+resource "azurerm_key_vault_secret" "function_app" {
+  for_each = nonsensitive(toset(keys(local.key_vault_secrets)))
+
+  name         = each.key
+  value        = local.key_vault_secrets[each.key]
+  key_vault_id = azurerm_key_vault.function_app.id
+
+  depends_on = [azurerm_role_assignment.deployer_key_vault_secrets]
 }
 
 resource "azurerm_servicebus_namespace" "function_app" {
