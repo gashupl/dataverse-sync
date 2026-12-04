@@ -73,6 +73,16 @@ variable "dataverseClientId" {
   }
 }
 
+variable "schemaSyncSchedule" {
+  description = "Schedule of the schema synchronization timer function"
+  type        = string
+
+  validation {
+    condition     = length(trimspace(var.schemaSyncSchedule)) > 0
+    error_message = "schemaSyncSchedule must not be empty."
+  }
+}
+
 variable "serviceBusConnectionString" {
   description = "Service Bus connection string stored in Key Vault"
   type        = string
@@ -190,6 +200,7 @@ resource "azurerm_windows_function_app" "function_app" {
     DataverseUrl             = var.dataverseUrl
     DataverseClientId        = var.dataverseClientId
     DataverseClientSecret    = local.key_vault_secret_references["DataverseClientSecret"]
+    SchemaSyncSchedule       = var.schemaSyncSchedule
     # The Functions trigger and application read these as app settings.
     ServiceBusConnectionString     = local.key_vault_secret_references["ServiceBusConnectionString"]
     TargetDatabaseConnectionString = local.key_vault_secret_references["TargetDatabaseConnectionString"]

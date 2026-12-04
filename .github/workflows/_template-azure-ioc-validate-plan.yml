@@ -107,6 +107,7 @@ jobs:
           TF_ENVIRONMENT: ${{ inputs.environment }}
           TF_VAR_dataverseUrl: ${{ vars.DATAVERSE_SOURCE_URL }}
           TF_VAR_dataverseClientId: ${{ vars.DEVOPS_APPID }}
+          TF_VAR_schemaSyncSchedule: ${{ vars.DVSYNC_ENGINE_METADATA_SYNC_SCHEDULE }}
           TF_VAR_serviceBusConnectionString: ${{ secrets.SERVICE_BUS_CONNECTION_STRING }}
           TF_VAR_dataverseClientSecret: ${{ secrets.DEVOPS_SECRET }}
           TF_VAR_targetDatabaseConnectionString: ${{ secrets.TARGET_DATABASE_CONNECTION_STRING }}
