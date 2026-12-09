@@ -76,7 +76,7 @@ namespace Pg.DataverseSync.Engine.Target.SqlServer
 
         private TargetRecordModificationResult ExecuteRecordModification(
             TargetRecord record,
-            Func<SqlConnection, SqlCommand> commandFactory,
+            Func<SqlConnection, SqlCommand> buildSqlCommandFunction,
             string queryLogMessage,
             string successLogMessage,
             string errorLogMessage)
@@ -88,7 +88,7 @@ namespace Pg.DataverseSync.Engine.Target.SqlServer
                     connection.Open();
                     LogIfEnabled(LogLevel.Information, "Connection to target database established successfully.");
 
-                    using (SqlCommand command = commandFactory(connection))
+                    using (SqlCommand command = buildSqlCommandFunction(connection))
                     {
                         LogIfEnabled(LogLevel.Information, queryLogMessage, command.CommandText);
                         command.ExecuteNonQuery();
