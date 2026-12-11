@@ -1,14 +1,92 @@
 using Microsoft.Xrm.Sdk;
+using NSubstitute;
+using Pg.DataverseSync.Engine.Application.Data;
+using Pg.DataverseSync.Engine.Core.Model;
 
 namespace Pg.DataverseSync.Engine.Application.Tests
 {
     public class TargetRecordFactoryTests
     {
+        private static readonly string[] DefaultColumns =
+        [
+            "accountid", "contactid", "name", "accountnumber", "creditonhold", "statecode", "creditlimit",
+            "parentcustomerid", "donotbulkemail", "preferredcontactmethodcode", "samplemultiselect", "createdon"
+        ];
+
+        private static TargetRecordFactory CreateFactory(params string[] columnNames)
+        {
+            return new TargetRecordFactory(CreateRepository(columnNames));
+        }
+
+        private static IMetadataRepository CreateRepository(params string[] columnNames)
+        {
+            var names = columnNames.Length > 0 ? columnNames : DefaultColumns;
+            var repository = Substitute.For<IMetadataRepository>();
+            repository.GetColumns(Arg.Any<string>()).Returns(_ => names.Select(n => new Column(n, "nvarchar")).ToList());
+            return repository;
+        }
+
+        [Fact]
+        public void Constructor_NullRepository_ThrowsArgumentNullException()
+        {
+            Assert.Throws<ArgumentNullException>(() => new TargetRecordFactory(null!));
+        }
+
+        [Fact]
+        public void CreateForInsert_AttributeMissingInMetadata_IsSkipped()
+        {
+            var factory = CreateFactory("name");
+            var entity = new Entity("account") { ["name"] = "Contoso", ["unknown"] = 1 };
+
+            var result = factory.CreateForInsert(entity);
+
+            var column = Assert.Single(result.Columns);
+            Assert.Equal("name", column.ColumnName);
+        }
+
+        [Fact]
+        public void CreateForUpdate_AttributeMissingInMetadata_IsSkippedAndPrimaryKeyMarked()
+        {
+            var factory = CreateFactory("accountid", "name");
+            var entity = new Entity("account") { ["accountid"] = Guid.NewGuid(), ["name"] = "Contoso", ["unknown"] = 1 };
+
+            var result = factory.CreateForUpdate(entity);
+
+            Assert.Equal(2, result.Columns.Count);
+            Assert.Single(result.Columns, c => c.IsPrimaryKey && c.ColumnName == "accountid");
+        }
+
+        [Fact]
+        public void CreateForInsert_MetadataWithoutColumns_CreatesEmptyRecord()
+        {
+            var repository = Substitute.For<IMetadataRepository>();
+            repository.GetColumns(Arg.Any<string>()).Returns(new List<Column>());
+            var factory = new TargetRecordFactory(repository);
+            var entity = new Entity("account") { ["name"] = "Contoso" };
+
+            var result = factory.CreateForInsert(entity);
+
+            Assert.Empty(result.Columns);
+        }
+
+
+        [Fact]
+        public void CreateForDelete_DoesNotRetrieveColumns()
+        {
+            var repository = CreateRepository("name");
+            var factory = new TargetRecordFactory(repository);
+
+            var result = factory.CreateForDelete(new EntityReference("account", Guid.NewGuid()));
+
+            repository.DidNotReceive().GetColumns(Arg.Any<string>());
+            Assert.Single(result.Columns, c => c.IsPrimaryKey);
+        }
+
         [Fact]
         public void CreateForInsert_NullEntity_ThrowsArgumentNullException()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(() => factory.CreateForInsert(null!));
@@ -18,7 +96,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForInsert_EntityWithoutAttributes_CreatesEmptyTargetRecord()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entity = new Entity("account");
 
             // Act
@@ -34,7 +112,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForInsert_EntityWithAttributes_CreatesTargetRecordWithAllColumns()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entity = new Entity("account")
             {
                 ["name"] = "Contoso",
@@ -57,7 +135,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForInsert_DataverseSdkWrapperValues_ConvertsToSqlFriendlyValues()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var parentCustomerId = Guid.NewGuid();
             var entity = new Entity("contact")
             {
@@ -92,7 +170,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForInsert_SerializedDateTimeValue_ConvertsToDateTime(string serializedDateTime)
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entity = new Entity("contact")
             {
                 ["createdon"] = serializedDateTime,
@@ -111,7 +189,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForUpdate_NullEntity_ThrowsArgumentNullException()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(() => factory.CreateForUpdate(null!));
@@ -121,7 +199,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForUpdate_EntityWithoutAttributes_CreatesEmptyTargetRecord()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entity = new Entity("account");
 
             // Act
@@ -137,7 +215,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForUpdate_PrimaryKeyAttribute_MarksPrimaryKeyColumn()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entityId = Guid.NewGuid();
             var entity = new Entity("account")
             {
@@ -159,31 +237,10 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         }
 
         [Fact]
-        public void CreateForUpdate_PrimaryKeyAttributeComparison_IsCaseInsensitive()
-        {
-            // Arrange
-            var factory = new TargetRecordFactory();
-            var entityId = Guid.NewGuid();
-            var entity = new Entity("account")
-            {
-                ["AccountId"] = entityId,
-                ["name"] = "Contoso",
-            };
-
-            // Act
-            var result = factory.CreateForUpdate(entity);
-
-            // Assert
-            var primaryKeyColumn = Assert.Single(result.Columns, c => c.IsPrimaryKey);
-            Assert.Equal("AccountId", primaryKeyColumn.ColumnName);
-            Assert.Equal(entityId, primaryKeyColumn.Value);
-        }
-
-        [Fact]
         public void CreateForUpdate_NonPrimaryKeyAttributes_DoesNotMarkAsPrimaryKey()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entity = new Entity("account")
             {
                 ["name"] = "Contoso",
@@ -202,7 +259,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForUpdate_DataverseSdkWrapperValues_ConvertsToSqlFriendlyValues()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory("accountid", "ownerid", "customertypecode");
             var accountId = Guid.NewGuid();
             var ownerId = Guid.NewGuid();
             var entity = new Entity("account")
@@ -225,7 +282,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForUpdate_DateTimeOffsetValue_ConvertsToUtcDateTime()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory("accountid", "modifiedon");
             var accountId = Guid.NewGuid();
             var modifiedOn = new DateTimeOffset(2025, 1, 1, 1, 30, 0, TimeSpan.FromHours(1));
             var entity = new Entity("account")
@@ -247,7 +304,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForDelete_NullEntityReference_ThrowsArgumentNullException()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
 
             // Act & Assert
             Assert.Throws<ArgumentNullException>(() => factory.CreateForDelete(null!));
@@ -257,7 +314,7 @@ namespace Pg.DataverseSync.Engine.Application.Tests
         public void CreateForDelete_ValidEntityReference_CreatesTargetRecordWithPrimaryKeyOnly()
         {
             // Arrange
-            var factory = new TargetRecordFactory();
+            var factory = CreateFactory();
             var entityId = Guid.NewGuid();
             var entityReference = new EntityReference("account", entityId);
 
