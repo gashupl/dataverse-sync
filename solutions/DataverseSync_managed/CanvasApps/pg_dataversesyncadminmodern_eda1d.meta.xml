@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>pg_dataversesyncadminmodern_eda1d</Name>
-  <AppVersion>2026-11-04T08:31:35Z</AppVersion>
+  <AppVersion>2026-12-14T08:02:56Z</AppVersion>
   <Status>Ready</Status>
   <CreatedByClientVersion>0.0.0.0</CreatedByClientVersion>
   <MinClientVersion>0.0.0.0</MinClientVersion>
@@ -28,6 +28,7 @@
   <IsCustomizable>1</IsCustomizable>
   <CodeAppPackageUris>
     <CodeAppPackageUri>/CanvasApps/pg_dataversesyncadminmodern_eda1d_CodeAppPackages/index.html_ContentType_text/html</CodeAppPackageUri>
+    <CodeAppPackageUri>/CanvasApps/pg_dataversesyncadminmodern_eda1d_CodeAppPackages/.pa/power.config.json_ContentType_application/json</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/pg_dataversesyncadminmodern_eda1d_CodeAppPackages/assets/index-Bm4TXqSk.js_ContentType_application/javascript</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/pg_dataversesyncadminmodern_eda1d_CodeAppPackages/assets/index-D_enXJrm.css_ContentType_text/css</CodeAppPackageUri>
     <CodeAppPackageUri>/CanvasApps/pg_dataversesyncadminmodern_eda1d_CodeAppPackages/vite.svg_ContentType_image/svg+xml</CodeAppPackageUri>
