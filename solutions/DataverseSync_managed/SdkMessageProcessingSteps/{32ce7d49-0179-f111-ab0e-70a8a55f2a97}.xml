@@ -5,6 +5,7 @@
   <AsyncAutoDelete>0</AsyncAutoDelete>
   <Description>Pg.DataverseSync.Plugins.CustomApi.GetAllTablesPlugin: pg_gettables of any Entity</Description>
   <FilteringAttributes></FilteringAttributes>
+  <ImpersonatingUserIdName></ImpersonatingUserIdName>
   <InvocationSource>0</InvocationSource>
   <Mode>0</Mode>
   <Rank>1</Rank>
