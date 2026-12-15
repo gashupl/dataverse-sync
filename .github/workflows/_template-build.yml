@@ -239,14 +239,16 @@ jobs:
         with:
           add-tools-to-path: true
 
-      - name: Copy admin app dist to solution CanvasApps package folder
+      - name: Copy admin app dist and config to solution CanvasApps package folder
         if: ${{ inputs.artifacts-build-upload }}
         run: |
-          $sourcePath = "src/client/Pg.DataverseSync.Admin/dist"
+          $sourcePath = "src/client/Pg.DataverseSync.Admin"
           $targetPath = "solutions/DataverseSync_managed/CanvasApps/pg_dataversesyncadminmodern_eda1d_CodeAppPackages"
 
           New-Item -Path $targetPath -ItemType Directory -Force | Out-Null
-          Copy-Item -Path "$sourcePath/*" -Destination $targetPath -Recurse -Force
+          Copy-Item -Path "$sourcePath/dist/*" -Destination $targetPath -Recurse -Force
+          New-Item -Path "$targetPath/.pa" -ItemType Directory -Force | Out-Null
+          Copy-Item -Path "$sourcePath/power.config.json" -Destination "$targetPath/.pa" -Force
 
       - name: Pack managed solution  
         if: ${{ inputs.artifacts-build-upload }}
