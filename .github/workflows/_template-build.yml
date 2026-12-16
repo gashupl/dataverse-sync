@@ -239,6 +239,15 @@ jobs:
         with:
           add-tools-to-path: true
 
+      - name: Copy plugin nuget package into solution package folder
+        if: ${{ inputs.artifacts-build-upload }}
+        run: |
+          $sourcePath = "src\server\Pg.DataverseSync\Pg.DataverseSync.Plugins\bin\Release"
+          $targetPath = "solutions\DataverseSync_managed\pluginpackages\pg_Pg.DataverseSync.Plugins\package"
+
+          New-Item -Path $targetPath -ItemType Directory -Force | Out-Null
+          Copy-Item -Path "$sourcePath\*" -Destination $targetPath -Recurse -Force
+
       - name: Copy admin app dist and config to solution CanvasApps package folder
         if: ${{ inputs.artifacts-build-upload }}
         run: |
