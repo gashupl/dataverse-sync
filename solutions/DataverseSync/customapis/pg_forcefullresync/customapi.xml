@@ -1,0 +1,15 @@
+<customapi uniquename="pg_forcefullresync">
+  <allowedcustomprocessingsteptype>2</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Force full resynchronization of the table">
+    <label description="Force full resynchronization of the table" languagecode="1033" />
+  </description>
+  <displayname default="Force Full Resynchronization">
+    <label description="Force Full Resynchronization" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>pg_forcefullresync</name>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

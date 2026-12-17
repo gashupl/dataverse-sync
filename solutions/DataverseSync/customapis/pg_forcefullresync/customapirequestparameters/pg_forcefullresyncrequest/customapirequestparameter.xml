@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="pg_forcefullresyncrequest">
+  <description default="Force Full Resync Request">
+    <label description="Force Full Resync Request" languagecode="1033" />
+  </description>
+  <displayname default="Force Full Resync Request">
+    <label description="Force Full Resync Request" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>pg_forcefullresyncrequest</name>
+  <type>10</type>
+</customapirequestparameter>

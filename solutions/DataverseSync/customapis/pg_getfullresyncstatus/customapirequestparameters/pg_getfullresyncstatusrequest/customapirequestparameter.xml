@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="pg_getfullresyncstatusrequest">
+  <description default="Get Full Resynchronization Request">
+    <label description="Get Full Resynchronization Request" languagecode="1033" />
+  </description>
+  <displayname default="Get Full Resynchronization Request">
+    <label description="Get Full Resynchronization Request" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>pg_getfullresyncstatusrequest</name>
+  <type>10</type>
+</customapirequestparameter>

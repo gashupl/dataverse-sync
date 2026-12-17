@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="pg_getfullresyncstatusresponse">
+  <description default="Get Full Resynchronization Response">
+    <label description="Get Full Resynchronization Response" languagecode="1033" />
+  </description>
+  <displayname default="Get Full Resynchronization Response">
+    <label description="Get Full Resynchronization Response" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>pg_getfullresyncstatusresponse</name>
+  <type>10</type>
+</customapiresponseproperty>

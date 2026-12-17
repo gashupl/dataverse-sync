@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="pg_forcefullresyncresponse">
+  <description default="Force Full Resync Response">
+    <label description="Force Full Resync Response" languagecode="1033" />
+  </description>
+  <displayname default="Force Full Resync Response">
+    <label description="Force Full Resync Response" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>pg_forcefullresyncresponse</name>
+  <type>10</type>
+</customapiresponseproperty>
