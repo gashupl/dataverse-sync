@@ -65,6 +65,8 @@ namespace Pg.DataverseSync.Model
 			public const string OrganizationIdName = "organizationidname";
 			public const string OverriddenCreatedOn = "overriddencreatedon";
 			public const string pg_name = "pg_name";
+			public const string pg_synchronizationdetails_pg_synctableId_pg_synctable = "pg_synchronizationdetails_pg_synctableId_pg_synctable";
+			public const string pg_synchronizationrequest_pg_synctableId_pg_synctable = "pg_synchronizationrequest_pg_synctableId_pg_synctable";
 			public const string pg_synctableId = "pg_synctableid";
 			public const string Id = "pg_synctableid";
 			public const string StateCode = "statecode";
@@ -577,6 +579,42 @@ namespace Pg.DataverseSync.Model
 			get
 			{
 				return this.GetAttributeValue<System.Nullable<long>>("versionnumber");
+			}
+		}
+		
+		/// <summary>
+		/// 1:N pg_synchronizationdetails_pg_synctableId_pg_synctable
+		/// </summary>
+		[Microsoft.Xrm.Sdk.RelationshipSchemaNameAttribute("pg_synchronizationdetails_pg_synctableId_pg_synctable")]
+		public System.Collections.Generic.IEnumerable<Pg.DataverseSync.Model.pg_synchronizationdetails> pg_synchronizationdetails_pg_synctableId_pg_synctable
+		{
+			[System.Diagnostics.DebuggerNonUserCode()]
+			get
+			{
+				return this.GetRelatedEntities<Pg.DataverseSync.Model.pg_synchronizationdetails>("pg_synchronizationdetails_pg_synctableId_pg_synctable", null);
+			}
+			[System.Diagnostics.DebuggerNonUserCode()]
+			set
+			{
+				this.SetRelatedEntities<Pg.DataverseSync.Model.pg_synchronizationdetails>("pg_synchronizationdetails_pg_synctableId_pg_synctable", null, value);
+			}
+		}
+		
+		/// <summary>
+		/// 1:N pg_synchronizationrequest_pg_synctableId_pg_synctable
+		/// </summary>
+		[Microsoft.Xrm.Sdk.RelationshipSchemaNameAttribute("pg_synchronizationrequest_pg_synctableId_pg_synctable")]
+		public System.Collections.Generic.IEnumerable<Pg.DataverseSync.Model.pg_synchronizationrequest> pg_synchronizationrequest_pg_synctableId_pg_synctable
+		{
+			[System.Diagnostics.DebuggerNonUserCode()]
+			get
+			{
+				return this.GetRelatedEntities<Pg.DataverseSync.Model.pg_synchronizationrequest>("pg_synchronizationrequest_pg_synctableId_pg_synctable", null);
+			}
+			[System.Diagnostics.DebuggerNonUserCode()]
+			set
+			{
+				this.SetRelatedEntities<Pg.DataverseSync.Model.pg_synchronizationrequest>("pg_synchronizationrequest_pg_synctableId_pg_synctable", null, value);
 			}
 		}
 		

@@ -43,6 +43,28 @@ namespace Pg.DataverseSync.Model
 		}
 		
 		/// <summary>
+		/// Gets a binding to the set of all <see cref="Pg.DataverseSync.Model.pg_synchronizationdetails"/> entities.
+		/// </summary>
+		public System.Linq.IQueryable<Pg.DataverseSync.Model.pg_synchronizationdetails> pg_synchronizationdetailsSet
+		{
+			get
+			{
+				return this.CreateQuery<Pg.DataverseSync.Model.pg_synchronizationdetails>();
+			}
+		}
+		
+		/// <summary>
+		/// Gets a binding to the set of all <see cref="Pg.DataverseSync.Model.pg_synchronizationrequest"/> entities.
+		/// </summary>
+		public System.Linq.IQueryable<Pg.DataverseSync.Model.pg_synchronizationrequest> pg_synchronizationrequestSet
+		{
+			get
+			{
+				return this.CreateQuery<Pg.DataverseSync.Model.pg_synchronizationrequest>();
+			}
+		}
+		
+		/// <summary>
 		/// Gets a binding to the set of all <see cref="Pg.DataverseSync.Model.pg_synctable"/> entities.
 		/// </summary>
 		public System.Linq.IQueryable<Pg.DataverseSync.Model.pg_synctable> pg_synctableSet
